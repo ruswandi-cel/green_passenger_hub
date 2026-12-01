@@ -134,7 +134,10 @@ $i18n = [
         'opt_dom'             => 'Domestik (Tiba 2 jam sblm terbang)',
         'opt_intl'            => 'Internasional (Tiba 3 jam sblm terbang)',
         'lbl_travel_mode'     => 'Moda ke Bandara',
-        'lbl_travel_min'      => 'Estimasi Perjalanan (menit)',
+        'lbl_travel_time'     => 'Estimasi Perjalanan (Jam & Menit)',
+        'unit_hour'           => 'jam',
+        'unit_minute'         => 'menit',
+        'res_travel_dur'      => 'Durasi Perjalanan',
         'res_leave_home'      => 'Saran Berangkat dari Rumah',
         'res_arrive_term'     => 'Target Tiba di Terminal',
         'res_checkin_close'   => 'Perkiraan Tutup Check-in',
@@ -231,7 +234,10 @@ $i18n = [
         'opt_dom'             => 'Domestic (Arrive 2 hrs prior)',
         'opt_intl'            => 'International (Arrive 3 hrs prior)',
         'lbl_travel_mode'     => 'Transport Mode',
-        'lbl_travel_min'      => 'Est. Travel Time (minutes)',
+        'lbl_travel_time'     => 'Est. Travel Time (Hours & Minutes)',
+        'unit_hour'           => 'hr',
+        'unit_minute'         => 'min',
+        'res_travel_dur'      => 'Travel Duration',
         'res_leave_home'      => 'Recommended Leave Time',
         'res_arrive_term'     => 'Target Terminal Arrival',
         'res_checkin_close'   => 'Check-in Counter Closes',
@@ -1144,19 +1150,38 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                     </div>
                 </div>
 
-                <div class="row g-2 mb-3">
-                    <div class="col-7">
-                        <label for="calcTravelMode" class="form-label small fw-semibold"><?= e($txt['lbl_travel_mode']) ?></label>
-                        <select id="calcTravelMode" class="form-select form-select-sm">
+                <div class="mb-2">
+                    <label for="calcTravelMode" class="form-label small fw-semibold"><?= e($txt['lbl_travel_mode']) ?></label>
+                    <select id="calcTravelMode" class="form-select form-select-sm">
+                        <?php if ($lang === 'en'): ?>
+                            <option value="55">Airport Train + Skytrain (~55 min)</option>
+                            <option value="75" selected>DAMRI / JA Connexion Bus (~1 hr 15 min)</option>
+                            <option value="70">Taxi / Ride-Hailing (~1 hr 10 min)</option>
+                            <option value="75">Private Car (~1 hr 15 min)</option>
+                        <?php else: ?>
                             <option value="55">Kereta Bandara + Skytrain (~55 mnt)</option>
-                            <option value="75" selected>Bus DAMRI / JA Connexion (~75 mnt)</option>
-                            <option value="70">Taksi / Transportasi Daring (~70 mnt)</option>
-                            <option value="75">Kendaraan Pribadi (~75 mnt)</option>
-                        </select>
-                    </div>
-                    <div class="col-5">
-                        <label for="calcTravelMinutes" class="form-label small fw-semibold"><?= e($txt['lbl_travel_min']) ?></label>
-                        <input type="number" id="calcTravelMinutes" class="form-control form-control-sm" value="75" min="15" max="300">
+                            <option value="75" selected>Bus DAMRI / JA Connexion (~1 jam 15 mnt)</option>
+                            <option value="70">Taksi / Transportasi Daring (~1 jam 10 mnt)</option>
+                            <option value="75">Kendaraan Pribadi (~1 jam 15 mnt)</option>
+                        <?php endif; ?>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="calcTravelHours" class="form-label small fw-semibold"><?= e($txt['lbl_travel_time']) ?></label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <div class="input-group input-group-sm">
+                                <input type="number" id="calcTravelHours" class="form-control" value="1" min="0" max="23" aria-label="<?= e($txt['unit_hour']) ?>">
+                                <span class="input-group-text"><?= e($txt['unit_hour']) ?></span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="input-group input-group-sm">
+                                <input type="number" id="calcTravelMinutes" class="form-control" value="15" min="0" max="59" aria-label="<?= e($txt['unit_minute']) ?>">
+                                <span class="input-group-text"><?= e($txt['unit_minute']) ?></span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -1164,6 +1189,10 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="small text-muted"><?= e($txt['res_leave_home']) ?>:</span>
                         <span class="h5 fw-bold text-success mb-0" id="resLeaveTime">07:15</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                        <span class="text-muted"><?= e($txt['res_travel_dur']) ?>:</span>
+                        <span class="fw-semibold text-dark" id="resTravelDuration">1 jam 15 menit (75 mnt)</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center small mb-1">
                         <span class="text-muted"><?= e($txt['res_arrive_term']) ?>:</span>
@@ -1734,8 +1763,10 @@ transportSearchInput.addEventListener('input', applyTransportFilters);
 const calcFlightTime = document.getElementById('calcFlightTime');
 const calcFlightType = document.getElementById('calcFlightType');
 const calcTravelMode = document.getElementById('calcTravelMode');
+const calcTravelHours = document.getElementById('calcTravelHours');
 const calcTravelMinutes = document.getElementById('calcTravelMinutes');
 const resLeaveTime = document.getElementById('resLeaveTime');
+const resTravelDuration = document.getElementById('resTravelDuration');
 const resArriveTime = document.getElementById('resArriveTime');
 const resCheckinClose = document.getElementById('resCheckinClose');
 
@@ -1746,6 +1777,17 @@ function formatMinutesToClock(totalMin) {
     return `${hh}:${mm}`;
 }
 
+function formatTravelDuration(totalMin) {
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    const isEn = LANG === 'en';
+    const parts = [];
+    if (h > 0) parts.push(`${h} ${isEn ? (h === 1 ? 'hr' : 'hrs') : 'jam'}`);
+    if (m > 0 || h === 0) parts.push(`${m} ${isEn ? 'min' : 'menit'}`);
+    const label = parts.join(' ');
+    return h > 0 ? `${label} (${totalMin} ${isEn ? 'min' : 'mnt'})` : label;
+}
+
 function updateDepartureCalc() {
     const timeVal = calcFlightTime.value || '10:30';
     const [hh, mm] = timeVal.split(':').map((v) => parseInt(v, 10) || 0);
@@ -1754,22 +1796,46 @@ function updateDepartureCalc() {
     const isIntl = calcFlightType.value === 'intl';
     const bufferMinutes = isIntl ? 180 : 120;
     const checkinCloseBefore = isIntl ? 60 : 45;
-    const travelMin = Math.min(300, Math.max(15, parseInt(calcTravelMinutes.value, 10) || 60));
+    const hours = Math.max(0, Math.min(23, parseInt(calcTravelHours.value, 10) || 0));
+    const minutes = Math.max(0, parseInt(calcTravelMinutes.value, 10) || 0);
+    const travelMin = Math.min(1440, hours * 60 + minutes);
 
     const arriveMin = flightMinutes - bufferMinutes;
     const leaveMin = arriveMin - travelMin;
     const checkinCloseMin = flightMinutes - checkinCloseBefore;
 
     resLeaveTime.textContent = formatMinutesToClock(leaveMin);
+    if (resTravelDuration) {
+        resTravelDuration.textContent = formatTravelDuration(travelMin);
+    }
     resArriveTime.textContent = formatMinutesToClock(arriveMin);
     resCheckinClose.textContent = formatMinutesToClock(checkinCloseMin);
 }
 
 calcTravelMode.addEventListener('change', () => {
-    calcTravelMinutes.value = calcTravelMode.value;
+    const totalMin = parseInt(calcTravelMode.value, 10) || 0;
+    calcTravelHours.value = Math.floor(totalMin / 60);
+    calcTravelMinutes.value = totalMin % 60;
     updateDepartureCalc();
 });
-[calcFlightTime, calcFlightType, calcTravelMinutes].forEach((el) => {
+calcTravelHours.addEventListener('change', () => {
+    const rawHrs = parseInt(calcTravelHours.value, 10);
+    calcTravelHours.value = Number.isNaN(rawHrs) ? 0 : Math.max(0, Math.min(23, rawHrs));
+    updateDepartureCalc();
+});
+calcTravelMinutes.addEventListener('change', () => {
+    const rawMin = parseInt(calcTravelMinutes.value, 10);
+    if (Number.isNaN(rawMin) || rawMin < 0) {
+        calcTravelMinutes.value = 0;
+    } else if (rawMin >= 60) {
+        const curHrs = Math.max(0, parseInt(calcTravelHours.value, 10) || 0);
+        const totalMin = Math.min(1439, curHrs * 60 + rawMin);
+        calcTravelHours.value = Math.floor(totalMin / 60);
+        calcTravelMinutes.value = totalMin % 60;
+    }
+    updateDepartureCalc();
+});
+[calcFlightTime, calcFlightType, calcTravelHours, calcTravelMinutes].forEach((el) => {
     el.addEventListener('input', updateDepartureCalc);
     el.addEventListener('change', updateDepartureCalc);
 });
