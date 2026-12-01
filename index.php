@@ -165,6 +165,9 @@ $i18n = [
         'contact_title'       => 'Kontak Resmi Bandara & Transportasi (Layanan Cepat)',
         'contact_desc'        => 'Hubungi saluran resmi berikut bila membutuhkan bantuan darurat, informasi jadwal, atau pengaduan layanan',
         'footer_text'         => 'Green Passenger Hub • Panduan Perjalanan, Transportasi & Fasilitas Hijau Bandara Internasional Soekarno-Hatta (CGK)',
+        'theme_light'         => 'Terang',
+        'theme_dark'          => 'Gelap',
+        'theme_switch_aria'   => 'Pilihan Tema Tampilan',
     ],
     'en' => [
         'page_title'          => 'Green Passenger Hub — Airport Travel Guide & Eco Facilities',
@@ -265,6 +268,9 @@ $i18n = [
         'contact_title'       => 'Official Airport & Transport Contacts (Quick Assistance)',
         'contact_desc'        => 'Use these official channels if you need urgent assistance, schedule updates, or service support',
         'footer_text'         => 'Green Passenger Hub • Travel Guide, Ground Transport & Eco Facilities at Soekarno-Hatta International Airport (CGK)',
+        'theme_light'         => 'Light',
+        'theme_dark'          => 'Dark',
+        'theme_switch_aria'   => 'Theme Mode Switch',
     ],
 ];
 $txt = $i18n[$lang];
@@ -463,7 +469,7 @@ function facilityTypeMeta(string $type): array
         'Charging Point'    => ['icon' => 'bi-lightning-charge-fill', 'badge' => 'bg-warning-subtle text-warning-emphasis'],
         'Waste Sorting'     => ['icon' => 'bi-recycle', 'badge' => 'bg-success-subtle text-success-emphasis'],
         'Public Transit'    => ['icon' => 'bi-train-front-fill', 'badge' => 'bg-primary-subtle text-primary-emphasis'],
-        'Layanan Penumpang' => ['icon' => 'bi-info-circle-fill', 'badge' => 'bg-secondary-subtle text-dark'],
+        'Layanan Penumpang' => ['icon' => 'bi-info-circle-fill', 'badge' => 'bg-secondary-subtle text-secondary-emphasis'],
         default             => ['icon' => 'bi-leaf-fill', 'badge' => 'bg-secondary-subtle text-secondary-emphasis'],
     };
 }
@@ -485,8 +491,8 @@ function transportCategoryMeta(string $category): array
         'Bus'            => ['icon' => 'bi-bus-front-fill', 'badge' => 'bg-primary-subtle text-primary-emphasis'],
         'Antar-Terminal' => ['icon' => 'bi-arrow-left-right', 'badge' => 'bg-info-subtle text-info-emphasis'],
         'Taksi & Daring' => ['icon' => 'bi-taxi-front-fill', 'badge' => 'bg-warning-subtle text-warning-emphasis'],
-        'Pribadi'        => ['icon' => 'bi-car-front-fill', 'badge' => 'bg-secondary-subtle text-dark'],
-        default          => ['icon' => 'bi-signpost-fill', 'badge' => 'bg-light text-dark'],
+        'Pribadi'        => ['icon' => 'bi-car-front-fill', 'badge' => 'bg-secondary-subtle text-secondary-emphasis'],
+        default          => ['icon' => 'bi-signpost-fill', 'badge' => 'bg-body-tertiary text-body'],
     };
 }
 
@@ -518,31 +524,72 @@ $activeScopeLabel    = $filterTerminal !== '' ? $filterTerminal : $txt['all_term
 $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
 ?>
 <!DOCTYPE html>
-<html lang="<?= e($lang) ?>">
+<html lang="<?= e($lang) ?>" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($txt['page_title']) ?></title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('gph_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-bs-theme', theme);
+            } catch (_) {}
+        })();
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <style>
+        :root,
+        [data-bs-theme="light"] {
+            --gph-body-bg: #f3f7f5;
+            --gph-body-color: #1e293b;
+            --gph-surface: #ffffff;
+            --gph-surface-alt: #f8fafc;
+            --gph-border: rgba(15, 23, 42, 0.06);
+            --gph-card-border: #e2e8f0;
+            --gph-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            --gph-section-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            --gph-estimate-bg: #ecfdf5;
+            --gph-estimate-border: #34d399;
+            --gph-hero-bg: linear-gradient(135deg, #064e3b 0%, #047857 55%, #0d9488 100%);
+            --gph-teal-accent: #0d9488;
+        }
+        [data-bs-theme="dark"] {
+            --gph-body-bg: #0b1310;
+            --gph-body-color: #e2e8f0;
+            --gph-surface: #111c18;
+            --gph-surface-alt: #172620;
+            --gph-border: rgba(148, 163, 184, 0.16);
+            --gph-card-border: #243830;
+            --gph-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+            --gph-section-shadow: 0 6px 20px rgba(0, 0, 0, 0.40);
+            --gph-estimate-bg: rgba(16, 185, 129, 0.12);
+            --gph-estimate-border: #10b981;
+            --gph-hero-bg: linear-gradient(135deg, #022c22 0%, #064e3b 55%, #0f766e 100%);
+            --gph-teal-accent: #2dd4bf;
+        }
         body {
-            background-color: #f3f7f5;
+            background-color: var(--gph-body-bg);
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            color: #1e293b;
+            color: var(--gph-body-color);
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
         .hero-banner {
-            background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #0d9488 100%);
+            background: var(--gph-hero-bg);
             color: #ffffff;
             border-radius: 18px;
         }
         .kpi-card {
-            border: 1px solid rgba(15, 23, 42, 0.06);
+            background-color: var(--gph-surface);
+            border: 1px solid var(--gph-border);
             border-radius: 14px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-            transition: transform 0.15s ease;
+            box-shadow: var(--gph-shadow);
+            transition: transform 0.15s ease, background-color 0.2s ease;
         }
         .kpi-card:hover {
             transform: translateY(-2px);
@@ -557,9 +604,11 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
             font-size: 1.15rem;
         }
         .section-card {
-            border: 1px solid rgba(15, 23, 42, 0.06);
+            background-color: var(--gph-surface);
+            border: 1px solid var(--gph-border);
             border-radius: 16px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            box-shadow: var(--gph-section-shadow);
+            transition: background-color 0.2s ease;
         }
         .badge-terminal {
             font-size: 0.8rem;
@@ -568,17 +617,18 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
             white-space: nowrap;
         }
         .facility-card {
-            border: 1px solid #e2e8f0;
+            background-color: var(--gph-surface);
+            border: 1px solid var(--gph-card-border);
             border-radius: 12px;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
         }
         .facility-card:hover {
             border-color: #10b981;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.10);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
         }
         .estimate-box {
-            background-color: #ecfdf5;
-            border: 1px dashed #34d399;
+            background-color: var(--gph-estimate-bg);
+            border: 1px dashed var(--gph-estimate-border);
             border-radius: 10px;
         }
         .step-badge {
@@ -592,6 +642,33 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
             font-size: 0.8rem;
             flex-shrink: 0;
         }
+        .table thead.sticky-top th {
+            background-color: var(--gph-surface-alt);
+            color: var(--gph-body-color);
+        }
+        [data-bs-theme="dark"] .table {
+            --bs-table-bg: transparent;
+            --bs-table-hover-bg: rgba(16, 185, 129, 0.08);
+        }
+        [data-bs-theme="dark"] .list-group-item {
+            background-color: transparent;
+        }
+        [data-bs-theme="dark"] .text-success {
+            color: #34d399 !important;
+        }
+        [data-bs-theme="dark"] .text-primary {
+            color: #60a5fa !important;
+        }
+        [data-bs-theme="dark"] .hero-banner .text-success {
+            color: #047857 !important;
+        }
+        [data-bs-theme="dark"] .btn-outline-secondary {
+            --bs-btn-color: #cbd5e1;
+            --bs-btn-border-color: #475569;
+            --bs-btn-hover-bg: #334155;
+            --bs-btn-hover-border-color: #475569;
+            --bs-btn-hover-color: #f8fafc;
+        }
         @media print {
             body * {
                 visibility: hidden !important;
@@ -604,6 +681,8 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                 left: 0;
                 top: 0;
                 width: 100%;
+                background: #ffffff !important;
+                color: #000000 !important;
                 border: 2px solid #047857 !important;
                 padding: 32px !important;
             }
@@ -625,6 +704,20 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                            class="btn <?= $lang === 'id' ? 'btn-light text-success fw-bold' : 'btn-outline-light' ?>">ID</a>
                         <a href="<?= e(buildPageUrl(['lang' => 'en'])) ?>"
                            class="btn <?= $lang === 'en' ? 'btn-light text-success fw-bold' : 'btn-outline-light' ?>">EN</a>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="<?= e($txt['theme_switch_aria']) ?>">
+                        <button type="button"
+                                class="btn btn-light text-success fw-bold theme-option-btn"
+                                data-theme-value="light"
+                                aria-pressed="true">
+                            <i class="bi bi-sun-fill me-1"></i><?= e($txt['theme_light']) ?>
+                        </button>
+                        <button type="button"
+                                class="btn btn-outline-light theme-option-btn"
+                                data-theme-value="dark"
+                                aria-pressed="false">
+                            <i class="bi bi-moon-stars-fill me-1"></i><?= e($txt['theme_dark']) ?>
+                        </button>
                     </div>
                     <button type="button"
                             class="btn btn-sm btn-warning fw-semibold text-dark"
@@ -668,7 +761,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
     <!-- 4 Kartu Ringkasan KPI -->
     <section aria-label="Ringkasan Dampak Hijau" class="row g-3 mb-4">
         <div class="col-6 col-lg-3">
-            <div class="card kpi-card p-3 h-100 bg-white">
+            <div class="card kpi-card p-3 h-100">
                 <div class="d-flex justify-content-between align-items-start">
                     <small class="text-muted fw-medium"><?= e($txt['kpi_co2']) ?></small>
                     <span class="kpi-icon bg-success-subtle text-success"><i class="bi bi-cloud-check-fill"></i></span>
@@ -680,7 +773,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
             </div>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card kpi-card p-3 h-100 bg-white">
+            <div class="card kpi-card p-3 h-100">
                 <div class="d-flex justify-content-between align-items-start">
                     <small class="text-muted fw-medium"><?= e($txt['kpi_bottles']) ?></small>
                     <span class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-cup-straw"></i></span>
@@ -694,24 +787,24 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
             </div>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card kpi-card p-3 h-100 bg-white">
+            <div class="card kpi-card p-3 h-100">
                 <div class="d-flex justify-content-between align-items-start">
                     <small class="text-muted fw-medium"><?= e($txt['kpi_airlines']) ?></small>
-                    <span class="kpi-icon bg-dark-subtle text-dark"><i class="bi bi-airplane-fill"></i></span>
+                    <span class="kpi-icon bg-secondary-subtle text-body"><i class="bi bi-airplane-fill"></i></span>
                 </div>
-                <div class="h3 fw-bold text-dark mt-2 mb-0">
+                <div class="h3 fw-bold text-body mt-2 mb-0">
                     <span id="kpiAirlineCount"><?= count($airlines) ?></span>
                 </div>
                 <small class="text-secondary mt-1"><?= e($txt['filter_label']) ?>: <?= e($activeScopeLabel) ?></small>
             </div>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card kpi-card p-3 h-100 bg-white">
+            <div class="card kpi-card p-3 h-100">
                 <div class="d-flex justify-content-between align-items-start">
                     <small class="text-muted fw-medium"><?= e($txt['kpi_facilities']) ?></small>
                     <span class="kpi-icon bg-info-subtle text-info-emphasis"><i class="bi bi-geo-alt-fill"></i></span>
                 </div>
-                <div class="h3 fw-bold mt-2 mb-0" style="color:#0d9488;">
+                <div class="h3 fw-bold mt-2 mb-0" style="color:var(--gph-teal-accent);">
                     <?= count($facilities) ?> <span class="fs-6 fw-normal"><?= $lang === 'en' ? 'spots' : 'lokasi' ?></span>
                 </div>
                 <small class="text-secondary mt-1"><?= e($txt['filter_label']) ?>: <?= e($activeScopeLabel) ?></small>
@@ -720,7 +813,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
     </section>
 
     <!-- Info Cepat Antar-Terminal & Navigasi Bagian -->
-    <div class="alert alert-light border border-success-subtle rounded-3 shadow-sm d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-4 py-2 px-3">
+    <div class="alert bg-body-tertiary text-body border border-success-subtle rounded-3 shadow-sm d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-4 py-2 px-3">
         <div class="small">
             <span class="badge bg-success me-1"><?= e($txt['quick_info_badge']) ?></span>
             <strong><?= e($txt['quick_info_title']) ?></strong>
@@ -740,7 +833,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
         <!-- Kolom Kiri: Panduan Informasi Publik -->
         <div class="col-lg-7">
             <!-- Modul 1: Cek Terminal Maskapai, Titik Jemput & Bagikan -->
-            <section id="modul-maskapai" class="card section-card p-4 mb-4 bg-white">
+            <section id="modul-maskapai" class="card section-card p-4 mb-4">
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
                     <div>
                         <h2 class="h5 fw-bold mb-1">
@@ -760,7 +853,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                            value="<?= e($filterTerminal) ?>">
                     <div class="col-sm-8">
                         <div class="input-group">
-                            <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+                            <span class="input-group-text bg-body-tertiary"><i class="bi bi-search text-muted"></i></span>
                             <input type="text"
                                    name="airline"
                                    id="airlineSearchInput"
@@ -782,7 +875,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
 
                 <div class="table-responsive" style="max-height: 520px; overflow-y: auto;">
                     <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light sticky-top">
+                        <thead class="sticky-top">
                             <tr>
                                 <th><?= e($txt['col_airline']) ?></th>
                                 <th><?= e($txt['col_terminal']) ?></th>
@@ -803,8 +896,8 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                                 ?>
                                 <tr>
                                     <td>
-                                        <div class="fw-semibold text-dark"><?= e($row['airline_name']) ?></div>
-                                        <span class="badge bg-secondary-subtle text-dark">
+                                        <div class="fw-semibold text-body"><?= e($row['airline_name']) ?></div>
+                                        <span class="badge bg-secondary-subtle text-secondary-emphasis">
                                             <?= e($row['airline_code']) ?> &bull; <?= e($row['flight_type']) ?>
                                         </span>
                                     </td>
@@ -812,7 +905,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                                         <span class="badge bg-success badge-terminal"><?= e($row['terminal_code']) ?></span>
                                     </td>
                                     <td>
-                                        <div class="small fw-semibold text-dark mb-1">
+                                        <div class="small fw-semibold text-body mb-1">
                                             <i class="bi bi-pin-map-fill text-success me-1"></i><?= e($row['pickup_zone']) ?>
                                         </div>
                                         <div class="small text-muted mb-2"><?= e($row['transit_guide']) ?></div>
@@ -848,7 +941,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
             </section>
 
             <!-- Modul 2: Panduan Langkah demi Langkah Penumpang -->
-            <section id="modul-alur" class="card section-card p-4 mb-4 bg-white">
+            <section id="modul-alur" class="card section-card p-4 mb-4">
                 <h2 class="h5 fw-bold mb-1">
                     <i class="bi bi-list-check text-success me-2"></i><?= e($txt['m_flow_title']) ?>
                 </h2>
@@ -890,10 +983,10 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                             ];
                             foreach ($departSteps as $idx => $step):
                             ?>
-                                <div class="d-flex gap-2 align-items-start p-2 rounded-2 bg-light border">
+                                <div class="d-flex gap-2 align-items-start p-2 rounded-2 bg-body-tertiary border">
                                     <span class="step-badge bg-success text-white"><?= $idx + 1 ?></span>
                                     <div>
-                                        <div class="fw-semibold text-dark"><?= e($step[0]) ?></div>
+                                        <div class="fw-semibold text-body"><?= e($step[0]) ?></div>
                                         <div class="text-muted"><?= e($step[1]) ?></div>
                                     </div>
                                 </div>
@@ -918,10 +1011,10 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                             ];
                             foreach ($arriveSteps as $idx => $step):
                             ?>
-                                <div class="d-flex gap-2 align-items-start p-2 rounded-2 bg-light border">
+                                <div class="d-flex gap-2 align-items-start p-2 rounded-2 bg-body-tertiary border">
                                     <span class="step-badge bg-primary text-white"><?= $idx + 1 ?></span>
                                     <div>
-                                        <div class="fw-semibold text-dark"><?= e($step[0]) ?></div>
+                                        <div class="fw-semibold text-body"><?= e($step[0]) ?></div>
                                         <div class="text-muted"><?= e($step[1]) ?></div>
                                     </div>
                                 </div>
@@ -944,10 +1037,10 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                             ];
                             foreach ($transitSteps as $idx => $step):
                             ?>
-                                <div class="d-flex gap-2 align-items-start p-2 rounded-2 bg-light border">
+                                <div class="d-flex gap-2 align-items-start p-2 rounded-2 bg-body-tertiary border">
                                     <span class="step-badge bg-info text-dark"><?= $idx + 1 ?></span>
                                     <div>
-                                        <div class="fw-semibold text-dark"><?= e($step[0]) ?></div>
+                                        <div class="fw-semibold text-body"><?= e($step[0]) ?></div>
                                         <div class="text-muted"><?= e($step[1]) ?></div>
                                     </div>
                                 </div>
@@ -958,7 +1051,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
             </section>
 
             <!-- Modul 3: Panduan Transportasi Menuju & Pulang dari Bandara -->
-            <section id="modul-transportasi" class="card section-card p-4 mb-4 bg-white">
+            <section id="modul-transportasi" class="card section-card p-4 mb-4">
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
                     <div>
                         <h2 class="h5 fw-bold mb-1">
@@ -979,7 +1072,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                     </div>
                     <div class="col-md-5">
                         <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-light"><i class="bi bi-geo-alt text-muted"></i></span>
+                            <span class="input-group-text bg-body-tertiary"><i class="bi bi-geo-alt text-muted"></i></span>
                             <input type="text"
                                    id="transportSearchInput"
                                    class="form-control"
@@ -1007,7 +1100,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                             ? 'https://www.google.com/maps/search/?api=1&query=Stasiun+Kereta+Bandara+Soekarno-Hatta'
                             : 'https://www.google.com/maps/search/?api=1&query=Bandara+Internasional+Soekarno-Hatta';
                         ?>
-                        <article class="facility-card p-3 bg-white transport-item"
+                        <article class="facility-card p-3 transport-item"
                                  data-category="<?= e($tg['category']) ?>"
                                  data-search="<?= e(mb_strtolower($tg['mode_name'] . ' ' . $tg['coverage_area'] . ' ' . $tg['terminal_access'] . ' ' . $tg['departure_guide'] . ' ' . $tg['arrival_guide'], 'UTF-8')) ?>">
                             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-2 mb-2">
@@ -1015,10 +1108,10 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                                     <span class="badge <?= e($tMeta['badge']) ?> mb-1">
                                         <i class="bi <?= e($tMeta['icon']) ?> me-1"></i><?= e($tg['category']) ?>
                                     </span>
-                                    <h3 class="h6 fw-bold text-dark mb-0"><?= e($tg['mode_name']) ?></h3>
+                                    <h3 class="h6 fw-bold text-body mb-0"><?= e($tg['mode_name']) ?></h3>
                                 </div>
                                 <div class="d-flex flex-wrap gap-1 flex-shrink-0">
-                                    <span class="badge bg-light text-dark border">
+                                    <span class="badge bg-body-tertiary text-body border">
                                         <i class="bi bi-clock me-1"></i><?= e($tg['estimated_time']) ?>
                                     </span>
                                     <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">
@@ -1028,12 +1121,12 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                             </div>
 
                             <div class="small mb-2">
-                                <span class="fw-semibold text-dark"><?= e($txt['lbl_coverage']) ?></span>
+                                <span class="fw-semibold text-body"><?= e($txt['lbl_coverage']) ?></span>
                                 <span class="text-muted"><?= e($tg['coverage_area']) ?></span>
                             </div>
                             <div class="small mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
                                 <div>
-                                    <span class="fw-semibold text-dark"><?= e($txt['lbl_access']) ?></span>
+                                    <span class="fw-semibold text-body"><?= e($txt['lbl_access']) ?></span>
                                     <span class="text-success fw-medium"><?= e($tg['terminal_access']) ?></span>
                                 </div>
                                 <a href="<?= e($hubMapUrl) ?>"
@@ -1047,7 +1140,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
 
                             <div class="row g-2 small">
                                 <div class="col-md-6 guide-departure">
-                                    <div class="p-2 rounded-2 bg-light border h-100">
+                                    <div class="p-2 rounded-2 bg-body-tertiary border h-100">
                                         <div class="fw-semibold text-success mb-1">
                                             <i class="bi bi-box-arrow-in-right me-1"></i><?= e($txt['lbl_go_airport']) ?>
                                         </div>
@@ -1055,7 +1148,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                                     </div>
                                 </div>
                                 <div class="col-md-6 guide-arrival">
-                                    <div class="p-2 rounded-2 bg-light border h-100">
+                                    <div class="p-2 rounded-2 bg-body-tertiary border h-100">
                                         <div class="fw-semibold text-primary mb-1">
                                             <i class="bi bi-box-arrow-right me-1"></i><?= e($txt['lbl_from_airport']) ?>
                                         </div>
@@ -1076,7 +1169,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
             </section>
 
             <!-- Modul 4: Direktori Fasilitas Bandara & Fasilitas Hijau -->
-            <section id="modul-fasilitas" class="card section-card p-4 bg-white">
+            <section id="modul-fasilitas" class="card section-card p-4">
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
                     <div>
                         <h2 class="h5 fw-bold mb-1">
@@ -1105,7 +1198,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                         <?php foreach ($facilities as $fac): ?>
                             <?php $meta = facilityTypeMeta($fac['facility_type']); ?>
                             <div class="col-md-6 facility-item" data-facility-type="<?= e($fac['facility_type']) ?>">
-                                <div class="facility-card p-3 h-100 bg-white">
+                                <div class="facility-card p-3 h-100">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <span class="badge <?= e($meta['badge']) ?>">
                                             <i class="bi <?= e($meta['icon']) ?> me-1"></i><?= e($fac['facility_type']) ?>
@@ -1114,7 +1207,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                                             <?= e($fac['status']) ?>
                                         </span>
                                     </div>
-                                    <div class="fw-semibold text-dark"><?= e($fac['facility_name']) ?></div>
+                                    <div class="fw-semibold text-body"><?= e($fac['facility_name']) ?></div>
                                     <div class="small text-muted mt-1">
                                         <span class="fw-semibold text-success"><?= e($fac['terminal_code']) ?></span>
                                         &mdash; <?= e($fac['location_detail']) ?>
@@ -1130,7 +1223,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
         <!-- Kolom Kanan: Kalkulator Jam Berangkat, Simulasi & Grafik Dampak -->
         <div class="col-lg-5">
             <!-- Modul 5: Kalkulator Jam Berangkat Ideal (Anti-Telat) -->
-            <section id="modul-waktu" class="card section-card p-4 mb-4 bg-white">
+            <section id="modul-waktu" class="card section-card p-4 mb-4">
                 <h2 class="h5 fw-bold mb-1">
                     <i class="bi bi-alarm-fill text-success me-2"></i><?= e($txt['m_time_title']) ?>
                 </h2>
@@ -1185,18 +1278,18 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                     </div>
                 </div>
 
-                <div class="p-3 rounded-3 bg-light border mb-2">
+                <div class="p-3 rounded-3 bg-body-tertiary border mb-2">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="small text-muted"><?= e($txt['res_leave_home']) ?>:</span>
                         <span class="h5 fw-bold text-success mb-0" id="resLeaveTime">07:15</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center small mb-1">
                         <span class="text-muted"><?= e($txt['res_travel_dur']) ?>:</span>
-                        <span class="fw-semibold text-dark" id="resTravelDuration">1 jam 15 menit (75 mnt)</span>
+                        <span class="fw-semibold text-body" id="resTravelDuration">1 jam 15 menit (75 mnt)</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center small mb-1">
                         <span class="text-muted"><?= e($txt['res_arrive_term']) ?>:</span>
-                        <span class="fw-semibold text-dark" id="resArriveTime">08:30</span>
+                        <span class="fw-semibold text-body" id="resArriveTime">08:30</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center small">
                         <span class="text-muted"><?= e($txt['res_checkin_close']) ?>:</span>
@@ -1209,7 +1302,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
             </section>
 
             <!-- Modul 6: Simulasi Perjalanan & Water Refill -->
-            <section id="modul-simulasi" class="card section-card p-4 mb-4 bg-white">
+            <section id="modul-simulasi" class="card section-card p-4 mb-4">
                 <h2 class="h5 fw-bold mb-1">
                     <i class="bi bi-calculator-fill text-success me-2"></i><?= e($txt['m_sim_title']) ?>
                 </h2>
@@ -1288,7 +1381,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
             </section>
 
             <!-- Modul 7: Grafik Progres Dampak Lingkungan -->
-            <section class="card section-card p-4 mb-4 bg-white">
+            <section class="card section-card p-4 mb-4">
                 <h2 class="h5 fw-bold mb-1">
                     <i class="bi bi-bar-chart-line-fill text-success me-2"></i><?= e($txt['m_chart_title']) ?>
                 </h2>
@@ -1297,7 +1390,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
             </section>
 
             <!-- Daftar Riwayat Simulasi Terbaru -->
-            <section class="card section-card p-4 bg-white">
+            <section class="card section-card p-4">
                 <h3 class="h6 fw-bold mb-2">
                     <i class="bi bi-clock-history text-success me-2"></i><?= e($txt['m_recent_title']) ?>
                 </h3>
@@ -1308,7 +1401,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                         <?php foreach ($recentLogs as $log): ?>
                             <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
                                 <div>
-                                    <div class="fw-semibold text-dark">
+                                    <div class="fw-semibold text-body">
                                         <?= e($log['passenger_name']) ?>
                                         <span class="text-muted fw-normal">(<?= e($log['terminal_code']) ?>)</span>
                                     </div>
@@ -1333,7 +1426,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
     </div>
 
     <!-- Kotak Ringkas Kontak Resmi Bandara & Transportasi -->
-    <section class="card section-card p-4 mt-4 bg-white" aria-label="Kontak Resmi">
+    <section class="card section-card p-4 mt-4" aria-label="Kontak Resmi">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
             <div>
                 <h2 class="h6 fw-bold mb-1">
@@ -1344,8 +1437,8 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
         </div>
         <div class="row g-3 small">
             <div class="col-md-4">
-                <div class="facility-card p-3 h-100 bg-light">
-                    <div class="fw-bold text-dark mb-1">
+                <div class="facility-card p-3 h-100 bg-body-tertiary">
+                    <div class="fw-bold text-body mb-1">
                         <i class="bi bi-airplane-engines text-success me-1"></i>InJourney Airports (CGK)
                     </div>
                     <div class="text-muted mb-1">
@@ -1358,8 +1451,8 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="facility-card p-3 h-100 bg-light">
-                    <div class="fw-bold text-dark mb-1">
+                <div class="facility-card p-3 h-100 bg-body-tertiary">
+                    <div class="fw-bold text-body mb-1">
                         <i class="bi bi-train-front-fill text-primary me-1"></i>KAI Commuter / KA Bandara
                     </div>
                     <div class="text-muted mb-1">
@@ -1372,8 +1465,8 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="facility-card p-3 h-100 bg-light">
-                    <div class="fw-bold text-dark mb-1">
+                <div class="facility-card p-3 h-100 bg-body-tertiary">
+                    <div class="fw-bold text-body mb-1">
                         <i class="bi bi-bus-front-fill text-warning me-1"></i>Perum DAMRI (Bus Bandara)
                     </div>
                     <div class="text-muted mb-1">
@@ -1418,7 +1511,7 @@ $defaultFormTerminal = $filterTerminal !== '' ? $filterTerminal : 'Terminal 3';
                     </select>
                 </div>
 
-                <div id="qrPrintArea" class="text-center p-4 rounded-3 border bg-light">
+                <div id="qrPrintArea" class="text-center p-4 rounded-3 border bg-body-tertiary">
                     <div class="badge bg-success mb-2">Green Passenger Hub &bull; CGK</div>
                     <h6 class="fw-bold mb-1" id="qrTerminalHeading"><?= e($activeScopeLabel) ?></h6>
                     <p class="small text-muted mb-3">
@@ -1459,7 +1552,7 @@ const LABELS = {
 
 // 1. Grafik Progres Dampak Lingkungan (Chart.js)
 const chartCtx = document.getElementById('impactChart').getContext('2d');
-new Chart(chartCtx, {
+const impactChart = new Chart(chartCtx, {
     type: 'bar',
     data: {
         labels: <?= $chartLabels ?>,
@@ -1484,6 +1577,47 @@ new Chart(chartCtx, {
         scales: { y: { beginAtZero: true } }
     }
 });
+
+// 1b. Pengelola Tema Terang & Gelap
+const themeOptionBtns = document.querySelectorAll('.theme-option-btn');
+
+function applyChartTheme(theme) {
+    const isDark = theme === 'dark';
+    const textColor = isDark ? '#cbd5e1' : '#334155';
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)';
+    impactChart.options.plugins.legend.labels.color = textColor;
+    impactChart.options.scales.x.ticks.color = textColor;
+    impactChart.options.scales.x.grid.color = gridColor;
+    impactChart.options.scales.y.ticks.color = textColor;
+    impactChart.options.scales.y.grid.color = gridColor;
+    impactChart.update('none');
+}
+
+function applyTheme(theme, persist = false) {
+    const normalized = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-bs-theme', normalized);
+    themeOptionBtns.forEach((btn) => {
+        const isActive = btn.getAttribute('data-theme-value') === normalized;
+        btn.classList.toggle('btn-light', isActive);
+        btn.classList.toggle('text-success', isActive);
+        btn.classList.toggle('fw-bold', isActive);
+        btn.classList.toggle('btn-outline-light', !isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+    applyChartTheme(normalized);
+    if (persist) {
+        try {
+            localStorage.setItem('gph_theme', normalized);
+        } catch (_) {}
+    }
+}
+
+themeOptionBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        applyTheme(btn.getAttribute('data-theme-value'), true);
+    });
+});
+applyTheme(document.documentElement.getAttribute('data-bs-theme') || 'light', false);
 
 // 2. Pratinjau Real-time Estimasi Simulasi
 const transportFactors = <?= json_encode($transportFactors, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -1568,10 +1702,10 @@ function renderAirlineRows(rows) {
 
         const tdAirline = document.createElement('td');
         const nameDiv = document.createElement('div');
-        nameDiv.className = 'fw-semibold text-dark';
+        nameDiv.className = 'fw-semibold text-body';
         nameDiv.textContent = row.airline_name;
         const metaSpan = document.createElement('span');
-        metaSpan.className = 'badge bg-secondary-subtle text-dark';
+        metaSpan.className = 'badge bg-secondary-subtle text-secondary-emphasis';
         metaSpan.textContent = `${row.airline_code} • ${row.flight_type}`;
         tdAirline.append(nameDiv, metaSpan);
 
@@ -1583,7 +1717,7 @@ function renderAirlineRows(rows) {
 
         const tdGuide = document.createElement('td');
         const zoneDiv = document.createElement('div');
-        zoneDiv.className = 'small fw-semibold text-dark mb-1';
+        zoneDiv.className = 'small fw-semibold text-body mb-1';
         const pinIcon = document.createElement('i');
         pinIcon.className = 'bi bi-pin-map-fill text-success me-1';
         zoneDiv.appendChild(pinIcon);
